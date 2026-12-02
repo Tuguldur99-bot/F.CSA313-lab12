@@ -173,4 +173,16 @@ class GumballMachineTest {
     void init_negativeGumballs_throws() {
         assertThrows(IllegalArgumentException.class, () -> new GumballMachine(-1));
     }
+
+    // ---------- Регресс: model checker-ийн олсон сөрөг жишээ ----------
+    // Сөрөг жишээ: эхний бохь=1, дараалал=[insertCoin, turnCrank] -> I3 зөрчигдсөн.
+
+    @Test
+    void regression_insertCoinThenTurnCrankOnLastGumball_clearsCoin() {
+        GumballMachine m = new GumballMachine(1);
+        m.insertCoin();
+        m.turnCrank();
+        assertEquals(SOLD_OUT, m.getState());
+        assertFalse(m.hasCoin());   // I3: hasCoin == true <=> state == READY
+    }
 }
